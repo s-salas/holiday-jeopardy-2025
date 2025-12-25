@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      body {
+        font-family: "Segoe UI";
+        background-image: url("images/background.jpg");
+        background-repeat: no-repeat;
+        background-size: 100% auto;
+        color: #f5f8fa;
+        text-shadow:
+          0 0 6px  rgba(0, 43, 111, 0.8),
+          0 0 14px rgba(0, 43, 111, 0.6),
+          0 0 28px rgba(0, 43, 111, 0.4);
+        padding: 3rem;
+      }
+
+      .main-title {
+        text-align: center;
+        font-family: "Inter Var", "Segoe UI", sans-serif;
+        font-size: 4rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        margin-bottom: 2rem;
+        color: #f5f8fa;
+        text-shadow:
+          0 0 6px  rgba(0, 43, 111, 0.8),
+          0 0 14px rgba(0, 43, 111, 0.6),
+          0 0 28px rgba(0, 43, 111, 0.4);
+      }
+
+      .category-title {
+        font-size: 2rem;
+      }
+
+      .board {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+
+      .row {
+        display: flex;
+        justify-content: center;
+        gap: 0.25rem;
+        flex-wrap: wrap;
+      }
+
+      .col {
+        flex: 1;
+        text-align: center;
+        padding: 2px;
+      }
+
+      @font-face {
+        font-family: "Inter Var";
+        src: url("Inter-Variable.woff2") format("woff2-variations");
+        font-weight: 100 900;
+      }
+
+      .question-tile {
+        margin: 0.1rem;
+        padding: 1.5rem;
+        background-color: #002B6F;
+        border-style: solid;
+        border-color: #f5f8fa;
+        border-width: .25rem;
+        color: white;
+        font-family: "Inter Var", sans-serif;
+        font-weight: 500;
+        font-variation-settings: "wght" 500;
+        transition: font-variation-settings 0.4s ease 0.2s,
+          box-shadow 0.4s ease 0.2s;
+        cursor: pointer;
+        font-size: 1.5rem;
+      }
+
+      .question-tile.clicked {
+        background-color: #a3bcd8;
+      }
+
+      .question-tile:hover {
+        font-variation-settings: "wght" 700;
+      }
+
+      .player-form-container {
+        margin: 1.5rem;
+      }
+
+      .player-form-container input[type="text"] {
+        padding: 0.4rem;
+        margin-right: 0.3rem;
+        border-radius: 4px;
+        border-width: 1px;
+      }
+
+      .player-form-container button {
+        background-color: #002B6F;
+        color: white;
+        margin-bottom: 10px;
+        padding: 0.5rem;
+        font-family: "Inter", "Roboto", "DM Sans", system-ui, -apple-system,
+          "Segoe UI", sans-serif;
+        font-size: 1rem;
+        font-weight: 500;
+        line-height: 1.2;
+        padding: 0.5rem 1rem;
+        border-style: solid;
+        border-color: #f5f8fa;
+        cursor: pointer;
+        transition: font-variation-settings 0.4s ease 0.2s,
+          box-shadow 0.4s ease 0.2s;
+      }
+
+      .player-form-container button:hover {
+        font-variation-settings: "wght" 700;
+      }
+
+      /* Scores */
+      #scores h2 {
+        text-align: center;
+      }
+
+      .player-scores-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 0.75rem;
+      }
+
+      .player-scores-header .center-column {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        font-size: 1.5rem;
+      }
+
+      .player-scores-header .left-column {
+        flex: 1;
+        display: flex;
+        justify-content: flex-start;
+      }
+
+      .player-scores-header .right-column {
+        flex: 1;
+      }
+
+      .player-scores-header h2 {
+        margin: 0;
+      }
+
+      h3 {
+        font-size: 1.5rem;
+        margin: 1rem;
+      }
+
+      .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background-color: rgba(0, 0, 0, 0.65);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+      }
+
+      .modal-content {
+        background: #014DAB;
+        padding: 20px 20px 20px 20px; 
+        border-style: solid;
+        border-color: #f5f8fa;
+        max-width: 700px;
+        width: 90%;
+        color: #f5f8fa;
+        position: relative; 
+      }
+
+      .modal-header {
+        padding-right: 30px;
+      }
+
+      .modal-header h2 {
+        color: #f5f8fa;
+        font-size: 2.5rem;
+      }
+
+      .modal-close-btn {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        font-size: 1.8rem;
+        background: none;
+        border: none;
+        color: #f5f8fa;
+        cursor: pointer;
+        font-weight: bold;
+        line-height: 1;
+        transition: color 0.3s ease, text-shadow 0.3s ease;
+      }
+
+      .modal-close-btn:hover {
+        text-shadow: 0 0 8px rgba(46, 134, 222, 0.6),
+          0 0 16px rgba(46, 134, 222, 0.5), 0 0 24px rgba(46, 134, 222, 0.4);
+      }
+
+      .modal-question {
+        font-size: 22px;
+        margin: 15px 0;
+      }
+
+      .modal-timer-container {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+      }
+
+      #timer-display {
+        font-size: 20px;
+        margin-top: auto;
+        margin-bottom: auto;
+      }
+
+      .timer-buttons button {
+        background-color: #f5f8fa;
+        width: 4.5rem;
+        padding: 0.5rem;
+        color: #002B6F;
+        font-family: "Inter", "Roboto", "DM Sans", system-ui, -apple-system,
+          "Segoe UI", sans-serif;
+        font-size: 1rem;
+        font-weight: 500;
+        line-height: 1.2;
+        padding: 0.5rem 1rem;
+        font-weight: 600;
+        border-radius: 6px;
+        border: none;
+        margin-top: auto;
+        margin-bottom: auto;
+        margin-right: 0.3rem;
+        border: none;
+        cursor: pointer;
+        transition: font-variation-settings 0.4s ease 0.2s,
+          box-shadow 0.4s ease 0.2s;
+      }
+
+      .timer-buttons button:hover {
+        font-variation-settings: "wght" 700;
+        box-shadow: 0 0 8px rgba(46, 134, 222, 0.6),
+          0 0 16px rgba(46, 134, 222, 0.5), 0 0 24px rgba(46, 134, 222, 0.4);
+      }
+
+      .show-answer-btn {
+        margin-top: auto;
+        margin-bottom: auto;
+        padding: 0.5rem;
+        color: #002B6F;
+        font-family: "Inter", "Roboto", "DM Sans", system-ui, -apple-system,
+          "Segoe UI", sans-serif;
+        font-size: 1rem;
+        font-weight: 500;
+        line-height: 1.2;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        border: none;
+        background: #f5f8fa;
+        cursor: pointer;
+        transition: font-variation-settings 0.4s ease 0.2s,
+          box-shadow 0.4s ease 0.2s;
+      }
+
+      .show-answer-btn:hover {
+        font-variation-settings: "wght" 700;
+        box-shadow: 0 0 8px rgba(46, 134, 222, 0.6),
+          0 0 16px rgba(46, 134, 222, 0.5), 0 0 24px rgba(46, 134, 222, 0.4);
+      }
+
+      .answer-text {
+        font-size: 22px;
+        margin-top: 1rem;
+        margin-bottom: 1rem;
+      }
+
+      .modal-points p {
+        color: #f5f8fa;
+      }
+
+      .modal-points button {
+        margin-bottom: 10px;
+        padding: 0.5rem;
+        color: #002B6F;
+        font-family: "Inter", "Roboto", "DM Sans", system-ui, -apple-system,
+          "Segoe UI", sans-serif;
+        font-size: 1rem;
+        font-weight: 500;
+        line-height: 1.2;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        border: none;
+        background: #f5f8fa;
+        cursor: pointer;
+        transition: font-variation-settings 0.4s ease 0.2s,
+          box-shadow 0.4s ease 0.2s;
+      }
+
+      .modal-points button:hover {
+        font-variation-settings: "wght" 700;
+        box-shadow: 0 0 8px rgba(46, 134, 222, 0.6),
+          0 0 16px rgba(46, 134, 222, 0.5), 0 0 24px rgba(46, 134, 222, 0.4);
+      }
+      #scores .row {
+        justify-content: center;
+        gap: 0.5rem;
+      }
+      #scores .col {
+        flex: 0 0 auto;
+      }
+    </style>
+    <title>Trivia Game</title>
+  </head>
+  <body>
+    <h1 class="main-title">Christmas Jeopardy!</h1>
+    <div class="container mt-5" id="app">
+      <div id="board" class="board"></div>
+    </div>
+    <div id="modal"></div>
+    <script>
+      window.onload = function () {
+        const categories = ["Sports", "Food", "Movies", "Christmas", "Music", "80s", "90s"];
+
+        const questions = [
+          // sports
+          [
+            "Which college football team's mascot is known as Bevo?",
+            "Who did the Spurs defeat to win their first NBA championship?",
+            "Who was the first coach of the Dallas Cowboys?",
+            "How many Texas A&M football players have won the Heisman trophy? You can also get double points if you name them.",
+            "Dez Bryan joined the Cowboys in 2010 and wore the number 88. Which former Cowboys receiver and Hall of Famer also wore the number 88?",
+          ],
+          // food
+          [
+            "Which wrapped food is a Christmas tradition in Mexican culture?",  
+            "Run, run, as fast as you can! You can't catch me, I'm the ___________!",
+            `<p>What Christmas dessert is this?</p><img src="images/yule.png" style="min-width:100%; max-width:100%; border-radius:6px;" />`,
+            "According to Buddy the Elf, the four main food groups are candy, candy canes, candy corn, and ______.",
+            `<p>What Christmas dessert is this?</p><img src="images/christmas-pudding.jpg" style="min-width:100%; max-width:100%; border-radius:6px;" />`,
+          ],
+          // movies
+          [
+            `<p>What movie is this?</p><img src="images/hans.png" style="min-width:100%; max-width:100%; border-radius:6px;" />`,
+            `<p>What movie is this?</p><img src="images/jingle.png" style="min-width:100%; max-width:100%; border-radius:6px;" />`,
+            `<p>What movie is this?</p><img src="images/reindeer.png" style="min-width:100%; max-width:100%; border-radius:6px;" />`,
+            `<p>What movie is this?</p><img src="images/wonderful-life.jpg" style="min-width:100%; max-width:100%; border-radius:6px;" />`,
+            "Who is the narrator of the live-action Grinch movie?",
+          ],
+          // christmas
+          [
+            `<p>Which product/company is this commercial for?</p><img src="images/coke.png" style="min-width:100%; max-width:100%; border-radius:6px;" />`,
+            `<p>You've heard of Elf on the Shelf, but have you heard of...</p><img src="images/selena-hyena.png" style="min-width:100%; max-width:100%; border-radius:6px;" />`,
+            `<p>Who is this?</p><img src="images/krampus.png" style="min-width:100%; max-width:100%; border-radius:6px;" />`,
+            "Name all nine of Santa's reindeer.",
+            "Which Catholic saint's feast day is on December 12th?",
+          ],
+          // music
+          [
+            "Finish the lyrics: It's beginning to look a lot like ______.",
+            "In <i>Jingle Bells,</i> what kind of sleigh are we riding in?",
+            "Bing Crosby's recording of this song is the best-selling single of all time.",
+            "Which pop star had a 2011 holiday hit with <i>Underneath the Tree</i>?",
+            "What holiday song features the line: City sidewalks, busy sidewalks, dressed in holiday style?",
+          ],
+          // 80s
+          [
+            "Which Christmas song did Wham! release in 1984?",
+            "What futuristic sneaker brand did Marty McFly wear in Back to the Future Part II?",
+            "Which cable channel launched in 1981 and helped define 80s pop culture with a focus on music?",
+            "This hit TV show followed the lives of four women in Miami - one was named Blanche.",
+            "What arcade game features characters chasing ghosts? You can get double points if you name all four ghosts.",
+          ],
+          // 90s
+          [
+            "What TV show featured a group of six friends living in New York City?",
+            "In 1994, which pop star released one of the most popular Christmas songs of all time?",
+            "What dance craze became a global hit in 1996?",
+            "What handheld gaming device ruled the 90s?",
+            "What handheld virtual pet became a massive fad in the late 1990s?",
+          ],
+        ];
+
+        const answers = [
+          // sports
+          [
+            `<p>Texas Longhorns<p><img src="images/bevo.png" style="min-width:100%; max-width:100%; border-radius:6px;" />`,
+            "New York Nicks",
+            "Tom Landry",
+            `<p>Two: John David Crow and Johnny Manziel<p><img src="images/manziel.png" style="min-width:100%; max-width:100%; border-radius:6px;" />`,
+            "Michael Irvin",
+          ],
+          // food
+          [
+            "Tamales",
+            `<img src="images/gingerbread-man.png" style="min-width:100%; max-width:100%; border-radius:6px;" />`,
+            "Yule log",
+            `<p>Syrup<p><img src="images/elf.jpg" style="min-width:100%; max-width:100%; border-radius:6px;" />`,
+            "Christmas pudding",
+          ],
+          // movies
+          [
+            "Die Hard",
+            "Jingle All The Way",
+            "Eight Crazy Nights",
+            "It's A Wonderful Life",
+            "Sir Anthony Hopkins"
+          ],
+          // christmas
+          [
+            "Coca-Cola",
+            "Selena on a hyena",
+            "Krampus",
+            "Dasher, Dancer, Prancer, Vixen, Comet, Cupid, Donner, Blitzen, and Rudolph",
+            "Our Lady of Guadalupe"
+          ],
+          // music
+          [
+            "Christmas",
+            "A one-horse open sleigh",
+            "White Christmas",
+            "Kelly Clarkson",
+            "Silver Bells"
+          ],
+          // 80s
+          [
+            "Last Christmas",
+            `<p>Nike<p><img src="images/bttf.png" style="min-width:100%; max-width:100%; border-radius:6px;" />`,
+            "MTV",
+            "The Golden Girls",
+            "Pac-Man - Blinky, Pinky, Inky, and Clyde"
+          ],
+          // 90s
+          [
+            "Friends",
+            "Mariah Carey",
+            `<p>Macarena</p><p>BONUS: You can get double points if your team does the dance.</p>`,
+            "Game Boy",
+            "Tamagotchi"
+          ],
+        ];
+
+        let clickedQuestions = questions.map(() => Array(5).fill(false));
+
+        function renderBoard() {
+          const board = document.getElementById("board");
+          board.innerHTML = "";
+
+          const headerRow = document.createElement("div");
+          headerRow.className = "row";
+          categories.forEach((category) => {
+            const col = document.createElement("div");
+            col.className = "col";
+            col.innerHTML = `<h2 class="category-title">${category}</h2>`;
+            headerRow.appendChild(col);
+          });
+          board.appendChild(headerRow);
+
+          for (let questionId = 0; questionId < 5; questionId++) {
+            const row = document.createElement("div");
+            row.className = "row";
+            for (let catIndex = 0; catIndex < categories.length; catIndex++) {
+              const col = document.createElement("div");
+              col.className = "col";
+
+              const tile = document.createElement("div");
+              tile.className = "question-tile";
+              if (clickedQuestions[catIndex][questionId]) {
+                tile.classList.add("clicked");
+              }
+              tile.textContent = (questionId + 1) * 100;
+              tile.onclick = () => handleQuestionClick(catIndex, questionId);
+
+              col.appendChild(tile);
+              row.appendChild(col);
+            }
+            board.appendChild(row);
+          }
+        }
+
+        renderBoard();
+
+        let showModal = false;
+        let currentCategory = "";
+        let currentPoints = 0;
+        let currentQuestion = "";
+        let currentAnswer = "";
+
+        let players = [];
+
+        function renderPlayerHeader() {
+          let headerDiv = document.getElementById("playerScoresHeader");
+          if (!headerDiv) {
+            headerDiv = document.createElement("div");
+            headerDiv.id = "playerScoresHeader";
+            headerDiv.className = "player-scores-header";
+            document.getElementById("app").appendChild(headerDiv);
+          }
+
+          headerDiv.innerHTML = `
+            <div class="left-column">
+              <div class="player-form-container">  
+                <input type="text" placeholder="Name" value="${newPlayerName}" 
+                oninput="handlePlayerNameInput(this.value)" 
+                onkeydown="if(event.key==='Enter') handleAddPlayer()" />
+                <button onclick="handleAddPlayer()">Add Team</button>
+              </div>
+            </div>
+            <div class="center-column">
+              <h2>Scores</h2>
+            </div>
+            <div class="right-column"></div>
+          `;
+        }
+
+        function renderScores() {
+          let scoreDiv = document.getElementById("scores");
+          if (!scoreDiv) {
+            scoreDiv = document.createElement("div");
+            scoreDiv.id = "scores";
+            document.getElementById("app").appendChild(scoreDiv);
+          }
+          scoreDiv.innerHTML = "";
+
+          const row = document.createElement("div");
+          row.className = "row";
+
+          players.forEach((player, playerIndex) => {
+            const col = document.createElement("div");
+            col.className = "col";
+            col.innerHTML = `
+              <h3>${player.name}: ${player.points} pts</h3>
+            `;
+            row.appendChild(col);
+          });
+
+          scoreDiv.appendChild(row);
+        }
+
+        let seconds = 20;
+        let milliseconds = 0;
+        let timerInterval = null;
+
+        function startTimer() {
+          if (timerInterval) return;
+          timerInterval = setInterval(() => {
+            if (milliseconds > 0) {
+              milliseconds--;
+            } else if (seconds > 0) {
+              seconds--;
+              milliseconds = 99;
+            } else {
+              clearInterval(timerInterval);
+              timerInterval = null;
+            }
+            const timeEl = document.getElementById("timer-display");
+            if (timeEl) {
+              timeEl.textContent = `${seconds}.${milliseconds
+                .toString()
+                .padStart(2, "0")}`;
+            }
+          }, 10);
+        }
+
+        function stopTimer() {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+
+        function resetTimer() {
+          stopTimer();
+          seconds = 20;
+          milliseconds = 0;
+
+          const timeEl = document.getElementById("timer-display");
+          if (timeEl) {
+            timeEl.textContent = `${seconds}.${milliseconds
+              .toString()
+              .padStart(2, "0")}`;
+          }
+        }
+
+        function handleQuestionClick(catIndex, questionId) {
+          const points = (questionId + 1) * 100;
+          clickedQuestions[catIndex][questionId] = true;
+          currentCategory = categories[catIndex];
+          currentPoints = points;
+          currentQuestion = questions[catIndex][questionId];
+          currentAnswer = answers[catIndex][questionId];
+          showModal = true;
+          render();
+        }
+
+        function closeModal() {
+          showModal = false;
+          resetTimer();
+          render();
+        }
+
+        function addPointsToPlayer(playerIndex) {
+          players[playerIndex].points += currentPoints;
+          closeModal();
+        }
+
+        function renderModal() {
+          const modalRoot = document.getElementById("modal");
+          modalRoot.innerHTML = "";
+
+          if (!showModal) return;
+
+          const modal = document.createElement("div");
+          modal.className = "modal-overlay"; 
+
+          modal.innerHTML = `
+            <div class="modal-content">
+              <div class="modal-header">
+                <h2>${currentCategory} for ${currentPoints}</h2>
+                <button class="modal-close-btn" onclick="closeModal()">&times;</button>
+              </div>
+              <div class="modal-question">${currentQuestion}</div>
+              <hr />
+              <div class="modal-timer-container">
+                <span id="timer-display">${seconds}.${milliseconds
+            .toString()
+            .padStart(2, "0")}</span>
+                <div class="timer-buttons">
+                  <button onclick="startTimer()">Start</button>
+                  <button onclick="stopTimer()">Stop</button>
+                  <button onclick="resetTimer()">Reset</button>
+                </div>
+              </div>
+              <hr />
+              <div>
+                <button class="show-answer-btn" onclick="this.style.display='none'; this.nextElementSibling.style.display='block';">Show Answer</button>
+                <div style="display:none;">
+                  <div class="answer-text">${currentAnswer}</div>
+                </div>
+              </div>
+              <hr />
+              <div class="modal-points">
+                <p>Give points to:</p>
+                <div>
+                  ${players
+                    .map(
+                      (player, i) =>
+                        `<button onclick="addPointsToPlayer(${i})">${player.name}</button>`
+                    )
+                    .join(" ")}
+                </div>
+              </div>
+            </div>
+          `;
+          modalRoot.appendChild(modal);
+        }
+
+        function render() {
+          renderPlayerHeader();
+          renderScores();
+          renderBoard();
+          renderModal();
+        }
+
+        let newPlayerName = "";
+
+        function handlePlayerNameInput(value) {
+          newPlayerName = value;
+        }
+
+        function handleAddPlayer() {
+          const name = newPlayerName.trim();
+          if (name && !players.some((t) => t.name === name)) {
+            players.push({ name, points: 0 });
+            newPlayerName = "";
+            render();
+          }
+        }
+
+        window.closeModal = closeModal;
+        window.startTimer = startTimer;
+        window.stopTimer = stopTimer;
+        window.resetTimer = resetTimer;
+        window.addPointsToPlayer = addPointsToPlayer;
+        window.handlePlayerNameInput = handlePlayerNameInput;
+        window.handleAddPlayer = handleAddPlayer;
+        render();
+      };
+    </script>
+  </body>
+</html>
